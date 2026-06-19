@@ -10,8 +10,6 @@
 
 <br/>
 
-![Profile Views](https://komarev.com/ghpvc/?username=mihime&color=ff4db8&style=flat-square&label=✦+Profile+Views)
-
 </div>
 
 ---
