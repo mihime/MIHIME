@@ -1,0 +1,28 @@
+# NURA-A03 Docker-on-Android kernel config fragment
+# Base: Samsung OSS a03_cis_open_defconfig (4.14.199, A035FXXU3CWD2 source).
+# Derived from moby check-config.sh "Generally Necessary" + core optional items
+# and kernel/refs/docker-android/config-gap-matrix.txt (stock column n).
+# Pending Nura Kernel Smith review.
+
+# --- Generally necessary (missing in stock) ---
+CONFIG_PID_NS=y
+CONFIG_CGROUP_DEVICE=y
+CONFIG_BRIDGE=y
+CONFIG_BRIDGE_NETFILTER=y
+CONFIG_IP6_NF_NAT=y
+CONFIG_IP6_NF_TARGET_MASQUERADE=y
+CONFIG_POSIX_MQUEUE=y
+
+# --- Optional / networking / extra Docker items ---
+CONFIG_USER_NS=y
+CONFIG_CGROUP_PIDS=y
+CONFIG_BLK_DEV_THROTTLING=y
+CONFIG_CGROUP_PERF=y
+CONFIG_NET_CLS_CGROUP=y
+CONFIG_CGROUP_NET_PRIO=y
+CONFIG_CGROUP_NET_CLASSID=y
+CONFIG_CFS_BANDWIDTH=y
+CONFIG_VXLAN=y
+CONFIG_MACVLAN=y
+CONFIG_IPVLAN=y
+CONFIG_BRIDGE_VLAN_FILTERING=y

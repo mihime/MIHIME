@@ -2,9 +2,81 @@
 on:
   push:
     branches: [ nura-a03-kernel-build ]
+    paths:
+      - 'a03-kernel/**'
+      - '.github/workflows/a03-kernel.yml'
   workflow_dispatch:
+
 jobs:
-  probe:
+  build:
     runs-on: ubuntu-22.04
+    timeout-minutes: 180
     steps:
-      - run: echo probe ok; uname -a; nproc; df -h /
+      - uses: actions/checkout@v4
+
+      - name: Install build packages
+        run: |
+          set -e
+          sudo apt-get update
+          sudo apt-get install -y bc bison flex libssl-dev libelf-dev python3 zip unzip cpio
+          sudo apt-get install -y libtinfo5 libncurses5 || true
+
+      - name: Fetch Samsung OSS source
+        run: python3 a03-kernel/fetch_source.py "$RUNNER_TEMP/src"
+
+      - name: Prepare source (4CWF3 base + 3CWD2 delta)
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          mkdir -p zip work delta
+          unzip -q src/SM-A035F_13_Opensource.zip -d zip
+          tar -xzf zip/Kernel.tar.gz -C work
+          unzip -q src/SM-A035F_13_Opensource_A035FXXU3CWD2.zip -d delta
+          tar -xzf delta/A035FXXU3CWD2_kernel.tar.gz -C delta
+          cp -a delta/Kernel/. work/
+          test -f work/Makefile
+          grep -n '^SUBLEVEL' work/Makefile
+          ls work/tools/mkdtimg
+
+      - name: Fetch AOSP prebuilt toolchains
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          mkdir -p tc/clang tc/gcc
+          curl -fsSL "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android11-release/clang-r383902.tar.gz" -o clang.tgz &
+          p1=$!
+          curl -fsSL "https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9/+archive/refs/heads/android10-release.tar.gz" -o gcc.tgz &
+          p2=$!
+          wait $p1; wait $p2
+          tar -xzf clang.tgz -C tc/clang
+          tar -xzf gcc.tgz -C tc/gcc
+          rm -f clang.tgz gcc.tgz
+          mkdir -p work/toolchain/clang/host/linux-x86 work/toolchain/gcc/linux-x86/aarch64
+          ln -sfn "$RUNNER_TEMP/tc/clang" work/toolchain/clang/host/linux-x86/clang-r383902
+          ln -sfn "$RUNNER_TEMP/tc/gcc" work/toolchain/gcc/linux-x86/aarch64/aarch64-linux-android-4.9
+          ls tc/clang/bin | head -5
+          ls tc/gcc/bin | head -5
+          "$RUNNER_TEMP/tc/clang/bin/clang" --version | head -2 || true
+
+      - name: Build Image
+        run: |
+          set -euo pipefail
+          SRC="$RUNNER_TEMP/work" bash a03-kernel/build.sh "$GITHUB_WORKSPACE/a03-kernel/a03-docker.config-fragment"
+
+      - name: Collect artifacts
+        if: always()
+        run: |
+          mkdir -p dist
+          cp -v "$RUNNER_TEMP/work/out/arch/arm64/boot/Image" dist/Image 2>/dev/null || true
+          cp -v "$RUNNER_TEMP/work/out.config.final" dist/config.final 2>/dev/null || true
+          cp -v "$RUNNER_TEMP/work/build-image.log" dist/build-image.log 2>/dev/null || true
+          cp -v "$RUNNER_TEMP/work/Image.sha256" dist/Image.sha256 2>/dev/null || true
+          (cd dist && sha256sum * > SHA256SUMS.txt) || true
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a03-kernel-image
+          path: dist/
+          retention-days: 7
