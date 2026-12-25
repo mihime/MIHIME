@@ -48,7 +48,7 @@ if [ -n "$FRAGMENT" ] && [ -s "$FRAGMENT" ]; then
   cat "$FRAGMENT"
   while read -r line; do
     line="${line%%#*}"
-    line="$(echo "$line" | tr -d '\r' | xargs)"
+    line="$(printf '%s' "$line" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
     [ -z "$line" ] && continue
     case "$line" in
       CONFIG_*=y)  scripts/config --file out/.config --enable  "${line%%=*}" ;;
@@ -68,14 +68,18 @@ if [ -n "$FRAGMENT" ] && [ -s "$FRAGMENT" ]; then
   missing=0
   while read -r line; do
     line="${line%%#*}"
-    line="$(echo "$line" | tr -d '\r' | xargs)"
+    line="$(printf '%s' "$line" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
     case "$line" in
-      CONFIG_*=y)
-        if grep -qx "$line" out/.config; then echo "OK   $line"; else echo "MISS $line"; missing=$((missing+1)); fi ;;
+      CONFIG_*=y|CONFIG_*=*\"*\")
+        if grep -qxF "$line" out/.config; then echo "OK   $line"; else echo "MISS $line"; missing=$((missing+1)); fi ;;
     esac
   done < "$FRAGMENT"
   echo "fragment missing count: $missing"
+  [ "$missing" -eq 0 ] || { echo "ERROR: config fragment not fully applied" >&2; exit 3; }
 fi
+echo "== kernel release check =="
+grep -E '^CONFIG_LOCALVERSION=' out/.config
+make -s "${MAKE_ARGS[@]}" kernelrelease | tee "$SRC/kernelrelease.txt"
 
 echo "== build Image =="
 make "${MAKE_ARGS[@]}" -j"$(nproc)" Image 2>&1 | tee "$SRC/build-image.log"
