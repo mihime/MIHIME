@@ -23,6 +23,8 @@ export DTC_OVERLAY_TEST_EXT="$SRC/tools/mkdtimg/ufdt_apply_overlay"
 export DTC_OVERLAY_VTS_EXT="$SRC/tools/mkdtimg/ufdt_verify_overlay_host"
 export BSP_BUILD_ANDROID_OS=y
 export ARCH=arm64
+export PATH="$SRC/toolchain/clang/host/linux-x86/clang-r383902/bin:$SRC/toolchain/gcc/linux-x86/aarch64/aarch64-linux-android-4.9/bin:$PATH"
+export CROSS_COMPILE="$SRC/toolchain/gcc/linux-x86/aarch64/aarch64-linux-android-4.9/bin/aarch64-linux-android-"
 export SUBLEVEL="$(sed -n 's/^SUBLEVEL = //p' Makefile | head -1)"
 chmod +x tools/mkdtimg/ufdt_apply_overlay tools/mkdtimg/ufdt_verify_overlay_host 2>/dev/null || true
 
@@ -34,7 +36,7 @@ head -6 Makefile
 echo "== host =="
 uname -a; nproc; df -h .
 
-MAKE_ARGS=(-C "$SRC" O="$SRC/out" BSP_BUILD_DT_OVERLAY=y CC=clang LD=ld.lld ARCH=arm64 CLANG_TRIPLE=aarch64-linux-gnu-)
+MAKE_ARGS=(-C "$SRC" O="$SRC/out" BSP_BUILD_DT_OVERLAY=y CC=clang LD=ld.lld ARCH=arm64 CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE="$CROSS_COMPILE")
 
 echo "== defconfig a03_cis_open_defconfig =="
 make "${MAKE_ARGS[@]}" a03_cis_open_defconfig

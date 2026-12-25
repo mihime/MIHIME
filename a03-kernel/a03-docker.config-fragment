@@ -24,5 +24,4 @@ CONFIG_CGROUP_NET_CLASSID=y
 CONFIG_CFS_BANDWIDTH=y
 CONFIG_VXLAN=y
 CONFIG_MACVLAN=y
-CONFIG_IPVLAN=y
-CONFIG_BRIDGE_VLAN_FILTERING=y
+# Not available in this 4.14 defconfig without extra deps (dropped after olddefconfig): IPVLAN, BRIDGE_VLAN_FILTERING

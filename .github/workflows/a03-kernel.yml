@@ -18,7 +18,7 @@ jobs:
         run: |
           set -e
           sudo apt-get update
-          sudo apt-get install -y bc bison flex libssl-dev libelf-dev python3 zip unzip cpio
+          sudo apt-get install -y bc bison flex libssl-dev libelf-dev libyaml-dev python3 zip unzip cpio
           sudo apt-get install -y libtinfo5 libncurses5 || true
 
       - name: Reassemble Samsung OSS source from repo chunks
