@@ -1,0 +1,10 @@
+﻿name: a03-kernel
+on:
+  push:
+    branches: [ nura-a03-kernel-build ]
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-22.04
+    steps:
+      - run: echo probe ok; uname -a; nproc; df -h /
