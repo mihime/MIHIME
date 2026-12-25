@@ -36,7 +36,9 @@ head -6 Makefile
 echo "== host =="
 uname -a; nproc; df -h .
 
-MAKE_ARGS=(-C "$SRC" O="$SRC/out" BSP_BUILD_DT_OVERLAY=y CC=clang LD=ld.lld ARCH=arm64 CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE="$CROSS_COMPILE")
+# scripts/dtc/Makefile sets HOSTLDLIBS_dtc=-lyaml, but this tree's scripts/Makefile.host
+# only reads HOSTLOADLIBES_dtc; pass it explicitly so dtc links when libyaml-dev is present.
+MAKE_ARGS=(-C "$SRC" O="$SRC/out" BSP_BUILD_DT_OVERLAY=y CC=clang LD=ld.lld ARCH=arm64 CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE="$CROSS_COMPILE" HOSTLOADLIBES_dtc=-lyaml)
 
 echo "== defconfig a03_cis_open_defconfig =="
 make "${MAKE_ARGS[@]}" a03_cis_open_defconfig
