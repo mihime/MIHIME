@@ -21,8 +21,14 @@ jobs:
           sudo apt-get install -y bc bison flex libssl-dev libelf-dev python3 zip unzip cpio
           sudo apt-get install -y libtinfo5 libncurses5 || true
 
-      - name: Fetch Samsung OSS source
-        run: python3 a03-kernel/fetch_source.py "$RUNNER_TEMP/src"
+      - name: Reassemble Samsung OSS source from repo chunks
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/src"
+          cat a03-kernel/src/SM-A035F_13_Opensource.zip.part-* > "$RUNNER_TEMP/src/SM-A035F_13_Opensource.zip"
+          cp a03-kernel/src/SM-A035F_13_Opensource_A035FXXU3CWD2.zip "$RUNNER_TEMP/src/"
+          echo "702c1377172b8f0688662172ec7f13ebb572d3f99e6f83de8f2c189fcbdb64ec  $RUNNER_TEMP/src/SM-A035F_13_Opensource.zip" | sha256sum -c -
+          echo "6abc629b2edd2c9049c501051ed19fe808e4cc28be7b788b1b3aaeb2b847097b  $RUNNER_TEMP/src/SM-A035F_13_Opensource_A035FXXU3CWD2.zip" | sha256sum -c -
 
       - name: Prepare source (4CWF3 base + 3CWD2 delta)
         run: |
