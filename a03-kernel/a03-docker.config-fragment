@@ -4,6 +4,11 @@
 # and kernel/refs/docker-android/config-gap-matrix.txt (stock column n).
 # Pending Nura Kernel Smith review.
 
+# --- Kernel release string: match the stock A035FXXU3CWD2 kernel banner so stock vendor
+# --- modules (vermagic 4.14.199-26070036-abA035FXXU3CWD2) keep loading. Verified from
+# --- stock boot kernel banner in builds/phaseB_firstboot/inspection-2026-12-25.txt.
+CONFIG_LOCALVERSION="-26070036-abA035FXXU3CWD2"
+
 # --- Generally necessary (missing in stock) ---
 CONFIG_PID_NS=y
 CONFIG_CGROUP_DEVICE=y
